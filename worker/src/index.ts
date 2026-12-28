@@ -5,9 +5,8 @@ import { buildDays, dateRange, Activity } from './algorithm';
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  ADMIN_KEY?: string; // secreto del Worker: `npx wrangler secret put ADMIN_KEY`
 }
-
-const ADMIN_KEY = 'sa-admin-serendipia';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -15,7 +14,7 @@ app.use('*', cors({ origin: '*' }));
 
 // Admin auth middleware
 app.use('/api/admin/*', async (c, next) => {
-  if (c.req.header('X-Admin-Key') !== ADMIN_KEY) {
+  if (!c.env.ADMIN_KEY || c.req.header('X-Admin-Key') !== c.env.ADMIN_KEY) {
     return c.json({ detail: 'Unauthorized' }, 401);
   }
   await next();
